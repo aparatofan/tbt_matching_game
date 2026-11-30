@@ -116,11 +116,21 @@
 		return target + (target.indexOf('?') === -1 ? '?' : '&') + 'game_id=' + encodeURIComponent(id) + hash;
 	}
 
+	/**
+	 * The clipboard API first; a hidden textarea and execCommand('copy') when
+	 * it is missing or refuses (no permission, not a secure context).
+	 */
 	function copyToClipboard(value) {
 		if (window.navigator.clipboard && window.navigator.clipboard.writeText) {
-			return window.navigator.clipboard.writeText(value);
+			return window.navigator.clipboard.writeText(value).catch(function () {
+				return copyWithTextarea(value);
+			});
 		}
 
+		return copyWithTextarea(value);
+	}
+
+	function copyWithTextarea(value) {
 		return new Promise(function (resolve, reject) {
 			var field = document.createElement('textarea');
 			field.value = value;
@@ -140,17 +150,19 @@
 	}
 
 	/**
-	 * One read-only field plus a copy button.
+	 * One labelled, read-only field with its Copy button, an optional extra
+	 * control after it, and a help line underneath.
 	 */
-	function copyRow(labelText, value) {
-		var wrap = el('div', 'tbtmg-copy');
-		var label = el('label', 'tbtmg-copy__label', labelText);
-		var row = el('div', 'tbtmg-copy__row');
+	function shareField(labelText, value, copyLabel, extra, hintText) {
+		var wrap = el('div', 'tbtmg-sharefield');
+		var id = 'tbtmg-share-' + Math.random().toString(36).slice(2, 9);
+		var label = el('label', 'tbtmg-label', labelText);
+		var row = el('div', 'tbtmg-linkrow');
 		var field = document.createElement('input');
-		var button = el('button', 'tbtmg-button tbtmg-button--small', t('copy'));
-		var id = 'tbtmg-copy-' + Math.random().toString(36).slice(2, 9);
+		var button = el('button', 'tbtmg-btn tbtmg-btn--ghost', copyLabel);
 
 		field.type = 'text';
+		field.className = 'tbtmg-input tbtmg-input--mono';
 		field.readOnly = true;
 		field.value = value;
 		field.id = id;
@@ -161,7 +173,7 @@
 			copyToClipboard(value).then(function () {
 				button.textContent = t('copied');
 				window.setTimeout(function () {
-					button.textContent = t('copy');
+					button.textContent = copyLabel;
 				}, 1600);
 			}).catch(function () {
 				field.select();
@@ -169,25 +181,74 @@
 		});
 
 		row.append(field, button);
+		if (extra) {
+			row.append(extra);
+		}
 		wrap.append(label, row);
+		if (hintText) {
+			wrap.append(el('p', 'tbtmg-help', hintText));
+		}
 		return wrap;
 	}
 
 	/**
-	 * Share panel: game link and lesson shortcode. Built when the panel is
-	 * expanded.
+	 * Draw a QR code into its figure in the token colours. Without the
+	 * library the figure is simply hidden: the link still works.
+	 */
+	function drawQr(target, url) {
+		if (!target) {
+			return;
+		}
+		if (!url || typeof window.QRCode === 'undefined') {
+			target.hidden = true;
+			return;
+		}
+
+		var css = window.getComputedStyle(document.documentElement);
+		var opts = { text: url, width: 176, height: 176, correctLevel: window.QRCode.CorrectLevel.M };
+		var dark = css.getPropertyValue('--tbt-ink').trim();
+		var light = css.getPropertyValue('--tbt-surface').trim();
+		if (dark && light) {
+			opts.colorDark = dark;
+			opts.colorLight = light;
+		}
+
+		/* eslint-disable-next-line no-new */
+		new window.QRCode(target, opts);
+	}
+
+	/**
+	 * The share panel, laid out as Translation Drill's (see
+	 * docs/APPROVE-AND-SHARE-STANDARD.md): the QR code beside the student
+	 * link, and the shortcode that puts the game in a lesson under it. Used by
+	 * the generator's last stage (published games only) and by a library
+	 * row's Share button, which also opens for a draft and then shows a note
+	 * instead of the link.
 	 */
 	function buildShare(game) {
-		var panel = el('div', 'tbtmg-share__inner');
+		var panel = el('div', 'tbtmg-share');
 
-		if (!game || game.status !== 'publish') {
-			panel.append(el('p', 'tbtmg-hint', t('draftNoShare')));
+		if (!game || game.status !== 'publish' || !game.permalink) {
+			panel.append(el('p', 'tbtmg-help tbtmg-share__note', t('draftNoShare')));
 			return panel;
 		}
 
-		panel.append(copyRow(t('gameLink'), game.permalink));
-		panel.append(copyRow(t('shortcodeLabel'), game.shortcode));
+		var qr = el('figure', 'tbtmg-qr');
+		qr.setAttribute('aria-label', t('qrLabel'));
 
+		var body = el('div', 'tbtmg-share-body');
+		var open = el('a', 'tbtmg-btn tbtmg-btn--ghost tbtmg-btn--fill', t('open'));
+		open.href = game.permalink;
+		open.target = '_blank';
+		open.rel = 'noopener';
+
+		body.append(shareField(t('studentLink'), game.permalink, t('copyLink'), open, t('linkHint')));
+		if (game.shortcode) {
+			body.append(shareField(t('lessonLabel'), game.shortcode, t('copyShortcode'), null, t('shortcodeHint')));
+		}
+
+		panel.append(qr, body);
+		drawQr(qr, game.permalink);
 		return panel;
 	}
 
@@ -367,7 +428,12 @@
 		var pairCountBadge = root.querySelector('[data-tbtmg-pair-count]');
 		var sharePanel = root.querySelector('[data-tbtmg-share]');
 		var saveButton = root.querySelector('[data-tbtmg-save]');
-		var newButton = root.querySelector('[data-tbtmg-new]');
+		var draftButton = root.querySelector('[data-tbtmg-draft]');
+		var previewLink = root.querySelector('[data-tbtmg-preview]');
+		var unpublishButton = root.querySelector('[data-tbtmg-unpublish]');
+		var stateLine = root.querySelector('[data-tbtmg-state-line]');
+		var anotherRow = root.querySelector('[data-tbtmg-another-row]');
+		var anotherLink = root.querySelector('[data-tbtmg-another]');
 		var saveStatus = root.querySelector('[data-tbtmg-save-status]');
 		var generateButton = root.querySelector('[data-tbtmg-generate]');
 		var generateStatus = root.querySelector('[data-tbtmg-generate-status]');
@@ -375,6 +441,12 @@
 		var discardRow = root.querySelector('[data-tbtmg-discard-row]');
 		var discardStatus = root.querySelector('[data-tbtmg-discard-status]');
 		var libraryUrl = root.getAttribute('data-tbtmg-library-url') || '';
+		// The saved game as the last stage draws it: '' before the first save,
+		// then 'draft' or 'publish', with the links the server last returned.
+		var status = gameId ? (root.getAttribute('data-tbtmg-status') || '') : '';
+		var permalink = root.getAttribute('data-tbtmg-permalink') || '';
+		var previewUrl = root.getAttribute('data-tbtmg-preview-url') || '';
+		var shortcode = root.getAttribute('data-tbtmg-shortcode') || '';
 		var pairs = [];
 		var generation = null;
 
@@ -516,12 +588,93 @@
 			renderPairs();
 		}
 
-		function showShare(game) {
-			if (!sharePanel) {
-				return;
+		/**
+		 * Bring the last stage in line with the saved state, per
+		 * docs/APPROVE-AND-SHARE-STANDARD.md §2: the state line, which of the
+		 * four actions show, the publish button's label, Preview's target,
+		 * and — published with a link only — the share panel and "Create
+		 * another game" below the stage.
+		 *
+		 * @return {boolean} Whether the share panel is showing.
+		 */
+		function refreshApprove() {
+			var saved = !!gameId && status !== '';
+			var published = saved && status === 'publish';
+			var live = published && permalink !== '';
+			var previewTarget = published ? permalink : previewUrl;
+
+			if (stateLine) {
+				stateLine.textContent = !saved ? t('stateNew') : (published ? t('statePublished') : t('stateDraft'));
 			}
-			sharePanel.replaceChildren(buildShare(game));
-			sharePanel.hidden = false;
+			if (draftButton) {
+				draftButton.hidden = published;
+			}
+			if (previewLink) {
+				previewLink.hidden = !saved || !previewTarget;
+				previewLink.href = previewTarget || '#';
+			}
+			if (saveButton) {
+				saveButton.textContent = published ? t('saveChanges') : t('approvePublish');
+			}
+			if (unpublishButton) {
+				unpublishButton.hidden = !published;
+			}
+			if (discardRow) {
+				discardRow.hidden = !(saved && !published && libraryUrl);
+			}
+
+			if (sharePanel) {
+				sharePanel.replaceChildren();
+				if (live) {
+					// buildShare() wraps its own .tbtmg-share; the slot only
+					// carries it, so its children are lifted straight in.
+					var built = buildShare({ status: status, permalink: permalink, shortcode: shortcode });
+					while (built.firstChild) {
+						sharePanel.append(built.firstChild);
+					}
+				}
+				sharePanel.hidden = !live;
+			}
+
+			if (anotherRow && anotherLink) {
+				var target = live ? newGameUrl() : '';
+				if (target) {
+					anotherLink.href = target;
+				}
+				anotherRow.hidden = !target;
+			}
+
+			return live;
+		}
+
+		/** The generator with no game id: an empty game. */
+		function newGameUrl() {
+			try {
+				var url = new URL(config.generatorUrl || window.location.href, window.location.href);
+				url.searchParams.delete('game_id');
+				url.hash = '';
+				return url.toString();
+			} catch (error) {
+				return '';
+			}
+		}
+
+		function setBusy(busy) {
+			[draftButton, saveButton, unpublishButton].forEach(function (button) {
+				if (button) {
+					button.disabled = busy;
+				}
+			});
+			// An <a> cannot be disabled, so it is taken out of reach instead.
+			if (previewLink) {
+				if (busy) {
+					previewLink.setAttribute('aria-disabled', 'true');
+					previewLink.style.pointerEvents = 'none';
+				} else {
+					previewLink.removeAttribute('aria-disabled');
+					previewLink.style.pointerEvents = '';
+				}
+			}
 		}
 
 		function payload() {
@@ -577,8 +730,6 @@
 				setPairs(game.pairs);
 				openPanelContaining(pairsList);
 				generateStatus.textContent = t('generated');
-				// Regenerating replaces the content, so there is something to save again.
-				offerSave();
 			}).catch(function (error) {
 				generateStatus.textContent = '';
 				notify(root, messageFor(error), true);
@@ -587,71 +738,62 @@
 			});
 		}
 
-		function save() {
+		/**
+		 * Save as a draft or ask to publish.
+		 *
+		 * 'draft' always saves. 'publish' is refused by the server, with the
+		 * validation message, when the pairs cannot be published; nothing is
+		 * written then, so the edits stay on screen and a live game keeps its
+		 * last good content. A draft save of a published game is Back to
+		 * draft — Save draft itself is hidden while the game is live.
+		 *
+		 * @param {string} wanted 'draft' or 'publish'.
+		 */
+		function save(wanted) {
 			if (!fieldValue('title').trim()) {
 				notify(root, t('needTitle'), true);
 				return;
 			}
 
-			saveButton.disabled = true;
+			var wasPublished = !!gameId && status === 'publish';
+			var body = payload();
+			body.status = wanted;
+
+			setBusy(true);
 			saveStatus.textContent = t('saving');
 			notify(root, '');
 
 			var url = gameId ? config.restBase + '/' + gameId : config.restBase;
 
-			request(url, { method: gameId ? 'PUT' : 'POST', body: payload() }).then(function (response) {
+			request(url, { method: gameId ? 'PUT' : 'POST', body: body }).then(function (response) {
 				var game = response.game || {};
 				if (game.id) {
 					gameId = game.id;
 					root.setAttribute('data-tbtmg-game-id', String(game.id));
 				}
 
-				saveStatus.textContent = response.status === 'publish' ? t('savedPublished') : t('savedDraft');
+				status = response.status === 'publish' ? 'publish' : 'draft';
+				permalink = status === 'publish' ? (game.permalink || '') : '';
+				previewUrl = game.preview || previewUrl;
+				shortcode = game.shortcode || shortcode;
+
+				var published = status === 'publish';
+				saveStatus.textContent = !published
+					? t('savedDraft')
+					: (wasPublished ? t('savedLive') : t('savedPublished'));
 				if (response.message) {
 					notify(root, response.message, true);
 				}
-				showShare(game);
-				syncDiscard(response.status);
-				offerNewGame();
+
+				if (refreshApprove() && published && !wasPublished && sharePanel) {
+					sharePanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				}
 			}).catch(function (error) {
 				saveStatus.textContent = '';
 				notify(root, messageFor(error), true);
 			}).then(function () {
-				saveButton.disabled = false;
+				setBusy(false);
 			});
-		}
-
-		/**
-		 * After a save the obvious next move is a new game, not another save of
-		 * the same one, so the button swaps. Editing anything afterwards brings
-		 * Save back, otherwise a follow-up correction could not be saved.
-		 */
-		function offerNewGame() {
-			if (!newButton || !saveButton) {
-				return;
-			}
-
-			saveButton.hidden = true;
-			newButton.hidden = false;
-		}
-
-		function offerSave() {
-			if (!newButton || !saveButton || newButton.hidden) {
-				return;
-			}
-
-			newButton.hidden = true;
-			saveButton.hidden = false;
-			saveStatus.textContent = '';
-		}
-
-		function startNewGame() {
-			// A reload guarantees a clean slate — no stale pairs, generation
-			// metadata or share panel from the game just saved. The saved game
-			// is safe in the library.
-			var url = new URL(window.location.href);
-			url.searchParams.delete('game_id');
-			window.location.href = url.toString();
 		}
 
 		/**
@@ -660,12 +802,6 @@
 		 * Delete is the only way to remove it, where a teacher can see it
 		 * leaving the whole collection.
 		 */
-		function syncDiscard(status) {
-			if (discardRow) {
-				discardRow.hidden = 'draft' !== status;
-			}
-		}
-
 		function discard() {
 			if (!gameId || !libraryUrl) {
 				return;
@@ -708,15 +844,27 @@
 			generateButton.addEventListener('click', generate);
 		}
 		if (saveButton) {
-			saveButton.addEventListener('click', save);
+			saveButton.addEventListener('click', function () {
+				save('publish');
+			});
 		}
-		if (newButton) {
-			newButton.addEventListener('click', startNewGame);
+		if (draftButton) {
+			draftButton.addEventListener('click', function () {
+				save('draft');
+			});
+		}
+		if (unpublishButton) {
+			unpublishButton.addEventListener('click', function () {
+				if (window.confirm(t('confirmUnpublish'))) {
+					save('draft');
+				}
+			});
 		}
 		if (discardButton) {
 			discardButton.addEventListener('click', discard);
 		}
-		root.addEventListener('input', offerSave);
+
+		refreshApprove();
 
 		var addPair = root.querySelector('[data-tbtmg-add-pair]');
 		if (addPair) {
@@ -854,7 +1002,7 @@
 			var main = el('div', 'tbtmg-game-row__main');
 			var meta = el('p', 'tbtmg-game-row__meta');
 			var actions = el('div', 'tbtmg-game-row__actions');
-			var share = el('div', 'tbtmg-share');
+			var share = el('div', 'tbtmg-game-row__share');
 			var badge = el(
 				'span',
 				'tbtmg-badge ' + (game.status === 'publish' ? 'tbtmg-badge--published' : 'tbtmg-badge--draft'),

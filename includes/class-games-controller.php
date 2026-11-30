@@ -289,7 +289,13 @@ final class Games_Controller {
 	public function create_item( \WP_REST_Request $request ) {
 		$payload    = $this->payload_from_request( $request );
 		$validation = $this->validator->validate( $payload );
-		$publishing = ! is_wp_error( $validation );
+		$wanted     = $this->wanted_status( $request );
+
+		if ( 'publish' === $wanted && is_wp_error( $validation ) ) {
+			return $this->refuse_publish( $validation );
+		}
+
+		$publishing = 'draft' !== $wanted && ! is_wp_error( $validation );
 
 		$post_id = wp_insert_post(
 			array(
@@ -306,7 +312,7 @@ final class Games_Controller {
 			return $post_id;
 		}
 
-		return $this->persist( (int) $post_id, $payload, $validation );
+		return $this->persist( (int) $post_id, $payload, $publishing, $validation );
 	}
 
 	/**
@@ -323,13 +329,22 @@ final class Games_Controller {
 
 		$payload    = $this->payload_from_request( $request, $post->ID );
 		$validation = $this->validator->validate( $payload );
+		$wanted     = $this->wanted_status( $request );
+
+		// Refused before anything is written: a live game keeps its last good
+		// content and stays live, and the teacher's edits stay on screen.
+		if ( 'publish' === $wanted && is_wp_error( $validation ) ) {
+			return $this->refuse_publish( $validation );
+		}
+
+		$publishing = 'draft' !== $wanted && ! is_wp_error( $validation );
 
 		// post_author is never taken from the request: ownership cannot move.
 		$updated = wp_update_post(
 			array(
 				'ID'          => $post->ID,
 				'post_title'  => $payload['title'],
-				'post_status' => is_wp_error( $validation ) ? 'draft' : 'publish',
+				'post_status' => $publishing ? 'publish' : 'draft',
 			),
 			true
 		);
@@ -339,7 +354,36 @@ final class Games_Controller {
 			return $updated;
 		}
 
-		return $this->persist( $post->ID, $payload, $validation );
+		return $this->persist( $post->ID, $payload, $publishing, $validation );
+	}
+
+	/**
+	 * The status the request explicitly asked for.
+	 *
+	 * 'draft' (Save draft, Back to draft) always saves a draft. 'publish'
+	 * (Approve and publish, Save changes) publishes valid pairs and is refused
+	 * otherwise. '' — no status, as a page cached from before 0.10.0 sends —
+	 * keeps the old rule: valid pairs publish, anything else is a draft.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return string 'draft', 'publish' or ''.
+	 */
+	private function wanted_status( \WP_REST_Request $request ): string {
+		$body = $request->get_json_params();
+		$body = is_array( $body ) ? $body : (array) $request->get_body_params();
+		$status = isset( $body['status'] ) ? sanitize_key( (string) $body['status'] ) : '';
+
+		return in_array( $status, array( 'draft', 'publish' ), true ) ? $status : '';
+	}
+
+	/**
+	 * A publish the pairs cannot support. Nothing has been written.
+	 *
+	 * @param \WP_Error $validation Validation result.
+	 * @return \WP_Error
+	 */
+	private function refuse_publish( \WP_Error $validation ): \WP_Error {
+		return new \WP_Error( 'tbtmg_not_publishable', $validation->get_error_message(), array( 'status' => 400 ) );
 	}
 
 	/**
@@ -423,39 +467,32 @@ final class Games_Controller {
 	/**
 	 * Write the payload and build the save response.
 	 *
-	 * A payload that fails validation is still stored, as a draft, with the
-	 * validation message attached. Losing a teacher's typing would be a worse
-	 * outcome than an unpublishable game.
+	 * A draft is stored sanitised but unvalidated (save_partial), so work in
+	 * progress is never lost. An explicit publish of invalid pairs never gets
+	 * here; see refuse_publish().
 	 *
-	 * @param int             $post_id Game post ID.
-	 * @param array           $payload Raw payload.
+	 * @param int             $post_id    Game post ID.
+	 * @param array           $payload    Raw payload.
+	 * @param bool            $publishing Whether the game is being published.
 	 * @param array|\WP_Error $validation Validation result.
 	 * @return \WP_REST_Response
 	 */
-	private function persist( int $post_id, array $payload, $validation ): \WP_REST_Response {
-		if ( is_wp_error( $validation ) ) {
+	private function persist( int $post_id, array $payload, bool $publishing, $validation ): \WP_REST_Response {
+		if ( $publishing ) {
+			$this->repository->save( $post_id, $payload );
+		} else {
 			$this->repository->save_partial( $post_id, $payload );
-			$post = get_post( $post_id );
-
-			return new \WP_REST_Response(
-				array(
-					'success' => true,
-					'status'  => 'draft',
-					'message' => $validation->get_error_message(),
-					'game'    => $post instanceof \WP_Post ? $this->prepare_game( $post ) : null,
-				),
-				200
-			);
 		}
 
-		$this->repository->save( $post_id, $payload );
 		$post = get_post( $post_id );
 
 		return new \WP_REST_Response(
 			array(
 				'success' => true,
-				'status'  => 'publish',
-				'message' => '',
+				'status'  => $publishing ? 'publish' : 'draft',
+				// Only the no-status fallback lands here with invalid pairs; an
+				// explicit draft is not a failed publish, so it carries no message.
+				'message' => ( $publishing || ! is_wp_error( $validation ) ) ? '' : $validation->get_error_message(),
 				'game'    => $post instanceof \WP_Post ? $this->prepare_game( $post ) : null,
 			),
 			200
@@ -523,6 +560,9 @@ final class Games_Controller {
 			'level'      => $data['level'],
 			'modified'   => get_post_modified_time( 'c', true, $post ),
 			'permalink'  => get_permalink( $post ),
+			// A draft opens for its author only through WordPress's preview
+			// link; Preview as a student uses it until the game is published.
+			'preview'    => (string) get_preview_post_link( $post ),
 			'shortcode'  => sprintf( '[tbt_matching_game id="%d"]', $post->ID ),
 		);
 	}
