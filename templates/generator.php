@@ -42,7 +42,7 @@ $tbtmg_level_names = Levels::band_names();
  */
 $tbtmg_library_url = isset( $library_url ) ? (string) $library_url : '';
 ?>
-<div class="tbt tbt-tool tbtmg-tool tbtmg-generator" data-tbtmg-tool="generator" data-tbtmg-game-id="<?php echo esc_attr( (string) $game_id ); ?>" data-tbtmg-library-url="<?php echo esc_url( $tbtmg_library_url ); ?>">
+<div class="tbt tbt-tool tbtmg-tool tbtmg-generator" data-tbtmg-tool="generator" data-tbtmg-game-id="<?php echo esc_attr( (string) $game_id ); ?>" data-tbtmg-library-url="<?php echo esc_url( $tbtmg_library_url ); ?>" data-tbtmg-status="<?php echo esc_attr( (string) $status ); ?>" data-tbtmg-permalink="<?php echo esc_url( ( $game_id && 'publish' === $status ) ? (string) $permalink : '' ); ?>" data-tbtmg-preview-url="<?php echo esc_url( $game_id ? (string) get_preview_post_link( $game_id ) : '' ); ?>" data-tbtmg-shortcode="<?php echo esc_attr( $game_id ? sprintf( '[tbt_matching_game id="%d"]', $game_id ) : '' ); ?>">
 
 	<?php
 	/*
@@ -247,25 +247,76 @@ $tbtmg_library_url = isset( $library_url ) ? (string) $library_url : '';
 		</div>
 	</section>
 
-	<div class="tbtmg-actions tbtmg-actions--save">
-		<button type="button" class="tbtmg-button tbtmg-button--primary tbtmg-button--large" data-tbtmg-save><?php esc_html_e( 'Save game', 'tbt-matching-games' ); ?></button>
-		<button type="button" class="tbtmg-button tbtmg-button--primary tbtmg-button--large" data-tbtmg-new hidden><?php esc_html_e( 'Generate new game', 'tbt-matching-games' ); ?></button>
-		<span class="tbtmg-status" data-tbtmg-save-status role="status" aria-live="polite"></span>
-	</div>
+	<?php
+	/*
+	 * The last stage follows docs/APPROVE-AND-SHARE-STANDARD.md, with
+	 * Translation Drill as the reference. It is always open: no toggle and no
+	 * chevron, because the save buttons must never be folded away. tools.js
+	 * sets every text and visibility from the saved state; this markup is the
+	 * starting point it redraws.
+	 */
+	$tbtmg_stage++;
+	$tbtmg_published = $game_id && 'publish' === $status;
+	if ( ! $game_id ) {
+		$tbtmg_state_line = __( 'Not saved yet.', 'tbt-matching-games' );
+	} elseif ( $tbtmg_published ) {
+		$tbtmg_state_line = __( 'Published — students with the link can play.', 'tbt-matching-games' );
+	} else {
+		$tbtmg_state_line = __( 'Draft — students cannot open it yet.', 'tbt-matching-games' );
+	}
+	?>
+	<section class="tbtmg-panel tbtmg-panel--static is-open">
+		<h2 class="tbtmg-panel__heading tbtmg-panel__heading--static">
+			<span class="tbtmg-panel__stage">
+				<?php
+				printf(
+					/* translators: %d: stage number. */
+					esc_html__( 'Stage %d:', 'tbt-matching-games' ),
+					(int) $tbtmg_stage
+				);
+				?>
+			</span>
+			<span class="tbtmg-panel__name"><?php esc_html_e( 'Approve and share', 'tbt-matching-games' ); ?></span>
+		</h2>
+		<div class="tbtmg-panel__body">
+			<p class="tbtmg-stage-sub" data-tbtmg-state-line><?php echo esc_html( $tbtmg_state_line ); ?></p>
 
-	<div class="tbtmg-share" data-tbtmg-share hidden></div>
+			<div class="tbtmg-save-row">
+				<button type="button" class="tbtmg-btn tbtmg-btn--ghost" data-tbtmg-draft <?php echo $tbtmg_published ? 'hidden' : ''; ?>><?php esc_html_e( 'Save draft', 'tbt-matching-games' ); ?></button>
+				<a class="tbtmg-btn tbtmg-btn--ghost" data-tbtmg-preview href="#" target="_blank" rel="noopener" hidden><?php esc_html_e( 'Preview as a student', 'tbt-matching-games' ); ?></a>
+				<button type="button" class="tbtmg-btn tbtmg-btn--primary" data-tbtmg-save><?php echo $tbtmg_published ? esc_html__( 'Save changes', 'tbt-matching-games' ) : esc_html__( 'Approve and publish', 'tbt-matching-games' ); ?></button>
+				<button type="button" class="tbtmg-linkbtn" data-tbtmg-unpublish <?php echo $tbtmg_published ? '' : 'hidden'; ?>><?php esc_html_e( 'Back to draft', 'tbt-matching-games' ); ?></button>
+			</div>
+			<p class="tbtmg-saved-msg" data-tbtmg-save-status role="status" aria-live="polite"></p>
+
+			<div class="tbtmg-share" data-tbtmg-share hidden></div>
+		</div>
+	</section>
 
 	<?php
 	/*
-	 * Drafts only. Deleting a published game is the library's job, where the
-	 * teacher can see what they are removing from the whole collection; this is
-	 * here to undo an abandoned creation. Without a library URL it does not
-	 * render either: discarding the game being edited with nowhere to go would
-	 * leave the teacher on a page about a game that no longer exists.
+	 * Below the stage, not inside it: starting the next game ends the whole
+	 * flow. Shown with the share panel; tools.js points it at the generator
+	 * with no game id.
 	 */
 	?>
-	<?php if ( $game_id && 'draft' === $status && '' !== $tbtmg_library_url ) : ?>
-		<div class="tbtmg-actions tbtmg-actions--discard" data-tbtmg-discard-row>
+	<div class="tbtmg-another-row" data-tbtmg-another-row hidden>
+		<a class="tbtmg-btn tbtmg-btn--primary" data-tbtmg-another href="#"><?php esc_html_e( 'Create another game', 'tbt-matching-games' ); ?></a>
+	</div>
+
+	<?php
+	/*
+	 * Drafts only, last on the page. Deleting a published game is the
+	 * library's job, where the teacher can see what they are removing from the
+	 * whole collection; this is here to undo an abandoned creation. Rendered
+	 * whenever a library page is set, and shown by tools.js for a saved draft,
+	 * so it appears after Back to draft too. Without a library URL it does not
+	 * render: discarding the game being edited with nowhere to go would leave
+	 * the teacher on a page about a game that no longer exists.
+	 */
+	?>
+	<?php if ( '' !== $tbtmg_library_url ) : ?>
+		<div class="tbtmg-actions tbtmg-actions--discard" data-tbtmg-discard-row <?php echo ( $game_id && 'draft' === $status ) ? '' : 'hidden'; ?>>
 			<button type="button" class="tbtmg-button tbtmg-button--danger" data-tbtmg-discard><?php esc_html_e( 'Discard game', 'tbt-matching-games' ); ?></button>
 			<span class="tbtmg-status" data-tbtmg-discard-status role="status" aria-live="polite"></span>
 		</div>

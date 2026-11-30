@@ -198,8 +198,7 @@ body {
 .tbtmg-field input[type="search"],
 .tbtmg-field select,
 .tbtmg-field textarea,
-.tbtmg-pair__side,
-.tbtmg-copy__row input {
+.tbtmg-pair__side {
 	display: block;
 	width: 100%;
 	max-width: 100%;
@@ -218,8 +217,7 @@ body {
 .tbtmg-field input:focus,
 .tbtmg-field select:focus,
 .tbtmg-field textarea:focus,
-.tbtmg-pair__side:focus,
-.tbtmg-copy__row input:focus {
+.tbtmg-pair__side:focus {
 	border-color: var(--tbt-blue);
 	background: var(--tbt-surface);
 	box-shadow: var(--tbt-focus-ring);
@@ -397,13 +395,9 @@ body {
 	align-items: center;
 }
 
-.tbtmg-actions--save {
-	margin-top: 32px;
-}
-
 /*
  * The destructive option lives at the end of the page, behind its own rule and
- * well away from Save: a mis-tap here costs the game being built.
+ * well away from the save buttons: a mis-tap here costs the game being built.
  */
 .tbtmg-actions--discard {
 	margin-top: 48px;
@@ -624,6 +618,21 @@ body {
 
 .tbtmg-panel__body {
 	padding: 0 40px 40px;
+}
+
+/* The last stage is always open, so its heading is a plain title with the
+   toggle's type and spacing rather than a button. */
+.tbtmg-panel__heading--static {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 32px 40px 24px;
+	color: var(--tbt-ink);
+	font-family: var(--tbt-font-content);
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.3;
+	text-transform: uppercase;
 }
 
 /* ---------- Pair editor ---------- */
@@ -995,8 +1004,17 @@ body {
 	align-items: flex-start;
 }
 
-.tbtmg-game-row .tbtmg-share {
+.tbtmg-game-row__share {
 	grid-column: 1 / -1;
+}
+
+/* In a row the panel is its own box, so it needs no divider above it. */
+.tbtmg-game-row .tbtmg-share {
+	margin-top: 0;
+	padding: 24px;
+	border: 1px solid var(--tbt-border);
+	border-radius: var(--tbt-radius-card);
+	background: var(--tbt-selected-bg);
 }
 
 .tbtmg-badge {
@@ -1123,39 +1141,276 @@ body {
 	}
 }
 
-/* ---------- Share ---------- */
+/* ---------- Approve and share ----------
+   Ported from Translation Drill 1.9.1's teacher.css with the tbtmg- prefix,
+   per docs/APPROVE-AND-SHARE-STANDARD.md. Drill's tokens are mapped to this
+   plugin's: line → border, ink-soft → muted, blue-tint → input, blue-deep →
+   blue-dark, blue-wash → selected-bg, action → blue, green → success,
+   display → font-content, body → font-ui, shadow-md → shadow. The two Drill
+   values with no token here keep the standard's fallback (§3). The .tbt scope
+   and !important are Drill's, there to outrank Divi's button and input rules.
+   The stage card itself stays this plugin's .tbtmg-panel. */
 
-.tbtmg-share__inner {
-	margin-top: 24px;
-	padding: 24px;
-	border: 1px solid var(--tbt-border);
-	border-radius: var(--tbt-radius-card);
-	background: var(--tbt-selected-bg);
-}
-
-.tbtmg-copy + .tbtmg-copy {
-	margin-top: 24px;
-}
-
-.tbtmg-copy__label {
-	display: block;
-	margin-bottom: 8px;
+.tbt .tbtmg-stage-sub {
+	max-width: 72ch;
+	margin: 0 0 var(--tbt-s5) !important;
 	color: var(--tbt-muted);
-	font-family: var(--tbt-font-ui);
-	font-size: 14px;
+	font-size: 17px;
+}
+
+.tbt .tbtmg-label {
+	display: block;
+	margin-bottom: var(--tbt-s2);
+	color: var(--tbt-ink);
+	font-family: var(--tbt-font-content);
+	font-size: 15px;
 	font-weight: 600;
 }
 
-.tbtmg-copy__row {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
+.tbt .tbtmg-help {
+	margin-top: var(--tbt-s2) !important;
+	color: var(--tbt-muted);
+	font-size: 15px;
 }
 
-.tbtmg-copy__row input {
-	flex: 1 1 240px;
+.tbt .tbtmg-input {
+	display: block !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 13px var(--tbt-s4) !important;
+	border: 1.5px solid var(--tbt-border) !important;
+	border-radius: var(--tbt-radius-control) !important;
+	background-color: var(--tbt-input) !important;
+	box-shadow: none;
+	color: var(--tbt-ink) !important;
+	font-family: var(--tbt-font-ui) !important;
+	font-size: 16px !important;
+	line-height: 1.4 !important;
+	transition: border-color .18s var(--tbt-ease), background-color .18s var(--tbt-ease), box-shadow .18s var(--tbt-ease);
+}
+
+.tbt .tbtmg-input--mono {
+	background-color: var(--tbt-surface) !important;
+	font-family: var(--tbt-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace) !important;
+	font-size: 14px !important;
+}
+
+/* Drill's excerpt has no focus rule, and the field must still show focus. */
+.tbt .tbtmg-input:focus {
+	border-color: var(--tbt-blue) !important;
+	box-shadow: var(--tbt-focus-ring);
+	outline: none;
+}
+
+.tbt .tbtmg-btn {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: var(--tbt-s2);
+	width: auto !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+	height: auto !important;
+	min-height: 0 !important;
+	padding: 17px var(--tbt-s7) !important;
+	border: 0;
+	border-radius: var(--tbt-radius-pill) !important;
+	font-family: var(--tbt-font-ui);
+	font-size: 16px !important;
+	font-weight: 600;
+	letter-spacing: .08em;
+	line-height: 1.2 !important;
+	text-align: center;
+	text-decoration: none !important;
+	text-transform: uppercase;
+	white-space: nowrap !important;
+	cursor: pointer;
+	transition: transform .16s var(--tbt-ease), background-color .16s var(--tbt-ease), box-shadow .16s var(--tbt-ease), border-color .16s var(--tbt-ease), color .16s var(--tbt-ease);
+}
+
+/* The display above is !important, so [hidden] needs the same weight here. */
+.tbt .tbtmg-btn[hidden],
+.tbt .tbtmg-linkbtn[hidden] {
+	display: none !important;
+}
+
+.tbt .tbtmg-btn:active {
+	transform: translateY(1px);
+}
+
+.tbt .tbtmg-btn[disabled],
+.tbt .tbtmg-btn[aria-disabled="true"] {
+	opacity: .5;
+	cursor: default;
+}
+
+.tbt .tbtmg-btn:focus-visible,
+.tbt .tbtmg-linkbtn:focus-visible {
+	box-shadow: var(--tbt-focus-ring);
+	outline: none;
+}
+
+.tbt .tbtmg-btn--primary {
+	background-color: var(--tbt-blue) !important;
+	box-shadow: var(--tbt-shadow-action);
+	color: #FFFFFF !important;
+}
+
+.tbt .tbtmg-btn--primary:hover:not([disabled]) {
+	background-color: var(--tbt-action-hover, #4B84CE) !important;
+	color: #FFFFFF !important;
+}
+
+.tbt .tbtmg-btn--ghost {
+	padding: 9px var(--tbt-s5) !important;
+	border: 1.5px solid var(--tbt-border) !important;
+	background-color: var(--tbt-surface) !important;
+	color: var(--tbt-blue-dark) !important;
+	font-family: var(--tbt-font-content);
+	font-size: 15px !important;
+	letter-spacing: .01em;
+	text-transform: none;
+}
+
+.tbt .tbtmg-btn--ghost:hover:not([disabled]) {
+	border-color: var(--tbt-blue) !important;
+	background-color: var(--tbt-selected-bg) !important;
+}
+
+.tbt .tbtmg-btn--ghost.tbtmg-btn--fill {
+	border-color: var(--tbt-blue) !important;
+	background-color: var(--tbt-blue) !important;
+	color: #FFFFFF !important;
+}
+
+.tbt .tbtmg-btn--ghost.tbtmg-btn--fill:hover:not([disabled]) {
+	border-color: var(--tbt-blue-dark) !important;
+	background-color: var(--tbt-blue-dark) !important;
+	color: #FFFFFF !important;
+}
+
+.tbt .tbtmg-linkbtn {
+	display: inline;
+	width: auto !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: none !important;
+	color: var(--tbt-blue) !important;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-decoration: underline !important;
+	text-transform: none;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.tbt .tbtmg-linkbtn[disabled] {
+	opacity: .5;
+	cursor: default;
+}
+
+.tbtmg-save-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tbt-s3);
+	align-items: center;
+}
+
+.tbt .tbtmg-saved-msg {
+	min-height: 1.5em;
+	margin-top: var(--tbt-s3) !important;
+	color: var(--tbt-success);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.tbtmg-share {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--tbt-s6);
+	align-items: center;
+	margin-top: var(--tbt-s5);
+	padding-top: var(--tbt-s5);
+	border-top: 2px solid var(--tbt-line-soft, #E8F0FB);
+}
+
+/* A draft in a library row has no QR code, so the note takes the whole width. */
+.tbtmg-share:not(:has(.tbtmg-qr:not([hidden]))) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.tbt .tbtmg-qr {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 216px;
+	height: 216px;
+	margin: 0 !important;
+	border: 3px solid var(--tbt-blue);
+	border-radius: var(--tbt-radius-card);
+	background-color: var(--tbt-surface);
+	box-shadow: var(--tbt-shadow);
+}
+
+.tbt .tbtmg-qr[hidden] {
+	display: none;
+}
+
+.tbtmg-qr canvas,
+.tbtmg-qr img {
+	width: 176px;
+	height: 176px;
+}
+
+.tbtmg-share-body {
 	min-width: 0;
-	background: var(--tbt-surface);
+}
+
+/* Put it in a lesson, under the student link (standard §5). */
+.tbtmg-sharefield + .tbtmg-sharefield {
+	margin-top: var(--tbt-s5);
+}
+
+.tbt .tbtmg-share__note {
+	margin-top: 0 !important;
+}
+
+.tbtmg-linkrow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tbt-s3);
+	align-items: center;
+}
+
+.tbt .tbtmg-linkrow .tbtmg-input {
+	flex: 1 1 260px;
+	width: auto !important;
+}
+
+.tbtmg-another-row {
+	display: flex;
+	justify-content: center;
+	margin: var(--tbt-s6) 0 var(--tbt-s7);
+}
+
+@media (max-width: 920px) {
+	.tbtmg-share {
+		grid-template-columns: 1fr;
+		justify-items: start;
+	}
+}
+
+@media (max-width: 580px) {
+	.tbt .tbtmg-btn--primary {
+		width: 100% !important;
+		padding-right: var(--tbt-s4) !important;
+		padding-left: var(--tbt-s4) !important;
+	}
 }
 
 /*
@@ -1180,8 +1435,9 @@ body {
 		padding: 24px;
 	}
 
-	.tbtmg-panel.is-open .tbtmg-panel__toggle {
-		padding-bottom: 16px;
+	.tbtmg-panel.is-open .tbtmg-panel__toggle,
+	.tbtmg-panel__heading--static {
+		padding: 24px 24px 16px;
 	}
 
 	.tbtmg-panel__body {

@@ -60,7 +60,11 @@ final class Assets {
 		// dependencies when it prints — but it must exist by then, which is
 		// what ensure_shared_styles() guarantees.
 		wp_register_style( 'tbtmg-tools', TBTMG_URL . 'assets/css/tools.css', array( 'tbtmg-fonts', 'tbt-tokens' ), TBTMG_VERSION );
-		wp_register_script( 'tbtmg-tools', TBTMG_URL . 'assets/js/tools.js', array(), TBTMG_VERSION, true );
+		// The bundled qrcodejs (MIT), the same file Translation Drill uses. It
+		// draws the share panel's QR code in the browser; nothing is fetched
+		// from outside. Without it the QR code is hidden and the link works.
+		wp_register_script( 'tbtmg-qrcode', TBTMG_URL . 'assets/js/lib/qrcode.min.js', array(), TBTMG_VERSION, true );
+		wp_register_script( 'tbtmg-tools', TBTMG_URL . 'assets/js/tools.js', array( 'tbtmg-qrcode' ), TBTMG_VERSION, true );
 	}
 
 	/**
@@ -258,8 +262,16 @@ final class Assets {
 				'needTopic'       => __( 'Add a topic first.', 'tbt-matching-games' ),
 				'needTitle'       => __( 'Give the game a title.', 'tbt-matching-games' ),
 				'saving'          => __( 'Saving…', 'tbt-matching-games' ),
-				'savedPublished'  => __( 'Saved and published.', 'tbt-matching-games' ),
-				'savedDraft'      => __( 'Saved as a draft.', 'tbt-matching-games' ),
+				'savedPublished'  => __( 'Published. Share the link or the QR code with your students.', 'tbt-matching-games' ),
+				'savedLive'       => __( 'Saved. Students see the changes straight away.', 'tbt-matching-games' ),
+				'savedDraft'      => __( 'Draft saved.', 'tbt-matching-games' ),
+				// The last stage, "Approve and share" (docs/APPROVE-AND-SHARE-STANDARD.md).
+				'stateNew'        => __( 'Not saved yet.', 'tbt-matching-games' ),
+				'stateDraft'      => __( 'Draft — students cannot open it yet.', 'tbt-matching-games' ),
+				'statePublished'  => __( 'Published — students with the link can play.', 'tbt-matching-games' ),
+				'approvePublish'  => __( 'Approve and publish', 'tbt-matching-games' ),
+				'saveChanges'     => __( 'Save changes', 'tbt-matching-games' ),
+				'confirmUnpublish' => __( 'Move this game back to drafts? Students will no longer be able to open it.', 'tbt-matching-games' ),
 				'saveFailed'      => __( 'The game could not be saved.', 'tbt-matching-games' ),
 				'loading'         => __( 'Loading…', 'tbt-matching-games' ),
 				'empty'           => __( 'You have not built any games yet.', 'tbt-matching-games' ),
@@ -286,10 +298,14 @@ final class Assets {
 				/* translators: %s: game title. */
 				'confirmDiscard'  => __( 'Discard “%s”? It will be moved to the trash.', 'tbt-matching-games' ),
 				'discarding'      => __( 'Discarding…', 'tbt-matching-games' ),
-				'copy'            => __( 'Copy', 'tbt-matching-games' ),
-				'copied'          => __( 'Copied', 'tbt-matching-games' ),
-				'gameLink'        => __( 'Game link', 'tbt-matching-games' ),
-				'shortcodeLabel'  => __( 'Shortcode for a lesson page', 'tbt-matching-games' ),
+				'copied'          => __( 'Copied!', 'tbt-matching-games' ),
+				'studentLink'     => __( 'Student link', 'tbt-matching-games' ),
+				'copyLink'        => __( 'Copy link', 'tbt-matching-games' ),
+				'linkHint'        => __( 'Anyone with the link can play — no login needed. The link stays the same when you edit the game later.', 'tbt-matching-games' ),
+				'qrLabel'         => __( 'QR code for the student link', 'tbt-matching-games' ),
+				'lessonLabel'     => __( 'Put it in a lesson', 'tbt-matching-games' ),
+				'copyShortcode'   => __( 'Copy shortcode', 'tbt-matching-games' ),
+				'shortcodeHint'   => __( 'Paste it into any page or post, such as a lesson in Divi, and the game appears there.', 'tbt-matching-games' ),
 				'draftNoShare'    => __( 'This game is a draft, so it has no public link yet. Complete the pairs and save to publish it.', 'tbt-matching-games' ),
 				'pairCount'       => __( '%1$d of %2$d–%3$d pairs', 'tbt-matching-games' ),
 				'pairsIncomplete' => __( 'Fill in both sides of every pair.', 'tbt-matching-games' ),

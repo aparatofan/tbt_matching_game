@@ -16,6 +16,7 @@ Keep this file concise. It is loaded at the start of every Claude Code session.
 - WordPress plugin; WordPress 6.4+, PHP 8.0+.
 - PHP + vanilla JavaScript; no application build step is required.
 - Bootstrap: `tbt-matching-games.php`.
+- The last builder stage follows docs/APPROVE-AND-SHARE-STANDARD.md; Drill is the reference.
 - Server-side logic: `includes/`.
 - Rendered views: `templates/`.
 - Browser assets: `assets/`.

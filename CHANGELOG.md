@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.10.0 — 2026-11-30
+
+A real last stage, **Approve and share**, built to the TBT standard
+(`docs/APPROVE-AND-SHARE-STANDARD.md`) so it looks and behaves like
+Translation Drill's.
+
+- **New last panel "Stage N: Approve and share"** after Pairs, always open (no
+  toggle, no chevron). A state line under the heading: *Not saved yet.* /
+  *Draft — students cannot open it yet.* / *Published — students with the link
+  can play.*
+- **Action row in the standard's order:** Save draft (drafts only) · Preview as
+  a student · Approve and publish, which reads *Save changes* once live · Back
+  to draft (live only, confirms first). **Save game** and the **Generate new
+  game** swap are gone. A status line under the row says what the last save
+  did.
+- **Share panel only when published:** QR code on the left (new); *Student
+  link* with Copy link and Open; *Put it in a lesson* with Copy shortcode. The
+  first publish scrolls it into view. Copy buttons read *Copied!* for 1.6s and
+  fall back to a hidden textarea when the clipboard API refuses. The library's
+  Share panel uses the same builder and takes the new look; a draft there
+  keeps its "no public link yet" note.
+- **Create another game** sits centred under the panel, shown with the share
+  panel, and links to the generator with no game id.
+- **Discard** (drafts only) stays last. It is now rendered whenever a library
+  page is set and shown for any saved draft, so it appears after Back to draft
+  too.
+- **Save endpoint takes an explicit `status`.** `"draft"` always saves a
+  draft. `"publish"` publishes valid pairs; invalid pairs are refused with the
+  validation message and **nothing is written**, so the edits stay on screen
+  and a live game stays live with its last good content. No status keeps the
+  old rule (valid publishes, invalid saves a draft) for pages cached from
+  0.9.x. The response now carries `preview`, WordPress's preview link, which
+  Preview as a student uses for a draft.
+- `assets/js/lib/qrcode.min.js` is registered as `tbtmg-qrcode` and loaded
+  before `tools.js`. The code is drawn in the browser; nothing is requested
+  from outside.
+- CSS: Drill 1.9.1's rules for the stage, ported with the `tbtmg-` prefix. The
+  old `.tbtmg-actions--save`, `.tbtmg-share__inner` and `.tbtmg-copy*` rules
+  are removed.
+
 ## 0.9.1 — 2026-09-12
 
 - A finished game stops beating for good. The result overlay dismisses itself
