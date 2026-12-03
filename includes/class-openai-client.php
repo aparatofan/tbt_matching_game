@@ -20,7 +20,17 @@ final class OpenAI_Client {
 	 * @return bool
 	 */
 	public function has_api_key(): bool {
-		return '' !== $this->get_api_key();
+		return $this->uses_hub() || '' !== $this->get_api_key();
+	}
+
+	/**
+	 * Whether TBT → AI Keys (TBT Hub 1.7.0+) holds a key for Matching Game.
+	 * When it does, generation goes through Hub; otherwise the old path.
+	 *
+	 * @return bool
+	 */
+	public function uses_hub(): bool {
+		return class_exists( 'TBT_AI' ) && \TBT_AI::has_key( 'matching_game' );
 	}
 
 	/**
@@ -43,7 +53,12 @@ final class OpenAI_Client {
 	 * @return array|\WP_Error
 	 */
 	public function generate( string $topic, int $pair_count, string $additional_instructions = '', string $level = Levels::DEFAULT_BAND ) {
-		$level   = Levels::sanitize( $level );
+		$level = Levels::sanitize( $level );
+
+		if ( $this->uses_hub() ) {
+			return $this->generate_via_hub( $topic, $pair_count, $additional_instructions, $level );
+		}
+
 		$api_key = $this->get_api_key();
 		if ( '' === $api_key ) {
 			return new \WP_Error(
@@ -149,6 +164,64 @@ final class OpenAI_Client {
 				'prompt_version' => self::PROMPT_VERSION,
 				'generated_at'   => gmdate( 'c' ),
 				'request_id'     => $response_id,
+			),
+		);
+	}
+
+	/**
+	 * Generation through TBT → AI Keys (0.11.0): Matching Game's own key and
+	 * model, the same prompts and strict JSON schema (sent through Chat
+	 * Completions), low reasoning effort, the Anthropic backup when OpenAI
+	 * fails, and every call in AI Keys → Spend. Returns the same shape as the
+	 * direct path.
+	 *
+	 * @return array|\WP_Error
+	 */
+	private function generate_via_hub( string $topic, int $pair_count, string $additional_instructions, string $level ) {
+		$timeout = absint( apply_filters( 'tbt_matching_games_openai_timeout', 60 ) );
+
+		$result = \TBT_AI::text(
+			'matching_game',
+			array(
+				'system'        => $this->developer_prompt(),
+				'user'          => $this->user_prompt( $topic, $pair_count, $additional_instructions, $level ),
+				'max_tokens'    => 5000,
+				'json_schema'   => array(
+					'name'   => 'tbt_matching_game',
+					'schema' => $this->response_schema( $pair_count ),
+				),
+				// Reasoning models need longer than the old 60 s default.
+				'timeout'       => max( 120, $timeout ),
+				'reasoning'     => 'low',
+				'default_model' => $this->get_model(),
+			)
+		);
+
+		if ( is_wp_error( $result ) ) {
+			$message = __( 'The AI could not generate the game. Please try again.', 'tbt-matching-games' );
+			// Administrators see the real reason (timeout, model, key…).
+			if ( current_user_can( 'manage_options' ) ) {
+				$message .= ' (' . sanitize_text_field( $result->get_error_message() ) . ')';
+			}
+			return new \WP_Error( 'tbtmg_openai_error', $message, array( 'status' => 502 ) );
+		}
+
+		$game = json_decode( (string) $result['text'], true );
+		if ( ! is_array( $game ) ) {
+			return new \WP_Error(
+				'tbtmg_openai_game_json',
+				__( 'The generated content was not valid game data. Please generate it again.', 'tbt-matching-games' ),
+				array( 'status' => 502 )
+			);
+		}
+
+		return array(
+			'game'       => $game,
+			'generation' => array(
+				'model'          => (string) $result['model'],
+				'prompt_version' => self::PROMPT_VERSION,
+				'generated_at'   => gmdate( 'c' ),
+				'request_id'     => '',
 			),
 		);
 	}

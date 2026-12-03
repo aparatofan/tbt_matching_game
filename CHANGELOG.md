@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11.0 — 2026-12-03
+
+Generation uses **TBT → AI Keys** (TBT Hub 1.7.0) when the Matching Game row
+there has a key.
+
+- Same developer and user prompts and the same strict JSON schema, sent
+  through `TBT_AI::text( 'matching_game', … )`: Matching Game's own key and
+  model, low reasoning effort, at least 120 s, the Anthropic backup when
+  OpenAI fails, and every call in AI Keys → Spend.
+- The saved generation record keeps the model that actually answered.
+- Administrators see the real reason after a failed generation.
+- Without Hub, or with no Matching Game key there, nothing changes: the
+  `TBT_MATCHING_GAMES_OPENAI_API_KEY` constant and the Responses API path run
+  as before.
+
 ## 0.10.0 — 2026-11-30
 
 A real last stage, **Approve and share**, built to the TBT standard
