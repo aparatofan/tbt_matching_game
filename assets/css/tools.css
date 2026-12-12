@@ -680,6 +680,49 @@ body {
 	font-weight: 600;
 }
 
+/* ---------- Import pairs ---------- */
+
+.tbtmg-status.is-error {
+	color: var(--tbt-error);
+	font-weight: 600;
+}
+
+.tbtmg-import {
+	margin-top: 24px;
+	padding: 20px;
+	border: 1px solid var(--tbt-border);
+	border-radius: var(--tbt-radius-control);
+	background: var(--tbt-surface);
+}
+
+/* The pasted pairs are learning content, so Roboto Slab like the pair fields. */
+.tbtmg-field textarea.tbtmg-import__text {
+	font-family: var(--tbt-font-content);
+}
+
+.tbtmg-import__text::placeholder {
+	color: var(--tbt-muted);
+	opacity: 0.7;
+}
+
+.tbtmg-import__replace {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 16px;
+	color: var(--tbt-ink);
+	font-family: var(--tbt-font-ui);
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.tbtmg-import__replace input {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: var(--tbt-blue);
+}
+
 /* ---------- Library — object cards (Style Book §4) ---------- */
 
 .tbtmg-section-title {

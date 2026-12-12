@@ -30,6 +30,12 @@ final class Shortcode {
 	/**
 	 * Render shortcode output.
 	 *
+	 * An embedded game has no hero by default: it sits inside a lesson post,
+	 * whose own title already says what the activity is, so the big blue
+	 * header only repeated it. header="yes" brings it back, and then
+	 * show_title / show_instructions work as before. The standalone game page
+	 * does not go through here and keeps its hero.
+	 *
 	 * @param array|string $atts Shortcode attributes.
 	 * @return string
 	 */
@@ -37,6 +43,7 @@ final class Shortcode {
 		$atts = shortcode_atts(
 			array(
 				'id'                => 0,
+				'header'            => 'no',
 				'show_title'        => 'yes',
 				'show_instructions' => 'yes',
 				'compact'           => 'no',
@@ -50,11 +57,13 @@ final class Shortcode {
 			return '';
 		}
 
+		$header = 'yes' === strtolower( (string) $atts['header'] );
+
 		return $this->renderer->render(
 			$post_id,
 			array(
-				'show_title'        => 'no' !== strtolower( (string) $atts['show_title'] ),
-				'show_instructions' => 'no' !== strtolower( (string) $atts['show_instructions'] ),
+				'show_title'        => $header && 'no' !== strtolower( (string) $atts['show_title'] ),
+				'show_instructions' => $header && 'no' !== strtolower( (string) $atts['show_instructions'] ),
 				'compact'           => 'yes' === strtolower( (string) $atts['compact'] ),
 			)
 		);
