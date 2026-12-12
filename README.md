@@ -126,11 +126,16 @@ Basic use:
 [tbt_matching_game id="123"]
 ```
 
-Optional display attributes are already supported:
+An embedded game shows no hero (the blue header with the title, instructions
+and tree): the lesson post around it already has a title. To bring the header
+back, add `header="yes"`; `show_title` and `show_instructions` then work as
+before:
 
 ```text
-[tbt_matching_game id="123" show_title="no" show_instructions="yes" compact="yes"]
+[tbt_matching_game id="123" header="yes" show_title="no" show_instructions="yes" compact="yes"]
 ```
+
+The standalone game page (the student link) always keeps its header.
 
 ## Teaching tools on the front end
 

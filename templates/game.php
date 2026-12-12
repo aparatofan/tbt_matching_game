@@ -60,6 +60,16 @@ if ( ! empty( $args['compact'] ) ) {
 		</header>
 	<?php endif; ?>
 
+	<?php
+	/*
+	 * Without the visible instructions the board's aria-describedby would point
+	 * at nothing, so screen readers still get them, just not on screen.
+	 */
+	?>
+	<?php if ( empty( $args['show_instructions'] ) ) : ?>
+		<p class="tbtmg-sr-only" id="<?php echo esc_attr( $instance_id ); ?>-instructions"><?php echo esc_html( $data['instructions'] ); ?></p>
+	<?php endif; ?>
+
 	<section class="tbtmg-toolbar" aria-label="<?php esc_attr_e( 'Game controls', 'tbt-matching-games' ); ?>">
 		<div class="tbtmg-status">
 			<span class="tbtmg-pill"><span data-tbtmg-matched>0</span>&nbsp;/&nbsp;<?php echo esc_html( count( $data['pairs'] ) ); ?> <span><?php esc_html_e( 'matched', 'tbt-matching-games' ); ?></span></span>

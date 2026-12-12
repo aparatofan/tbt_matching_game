@@ -243,7 +243,44 @@ $tbtmg_library_url = isset( $library_url ) ? (string) $library_url : '';
 			<p class="tbtmg-hint"><?php esc_html_e( 'Every item needs one unambiguous partner. You can edit all generated text before saving.', 'tbt-matching-games' ); ?></p>
 			<div class="tbtmg-pair-validation" data-tbtmg-pair-validation role="status" aria-live="polite"></div>
 			<ol class="tbtmg-pairs" data-tbtmg-pairs></ol>
-			<button type="button" class="tbtmg-button" data-tbtmg-add-pair><?php esc_html_e( 'Add pair', 'tbt-matching-games' ); ?></button>
+			<div class="tbtmg-actions">
+				<button type="button" class="tbtmg-button" data-tbtmg-add-pair><?php esc_html_e( 'Add pair', 'tbt-matching-games' ); ?></button>
+				<button type="button" class="tbtmg-button" data-tbtmg-import-toggle aria-expanded="false" aria-controls="<?php echo esc_attr( $tbtmg_uid ); ?>-import"><?php esc_html_e( 'Import pairs', 'tbt-matching-games' ); ?></button>
+				<span class="tbtmg-status" data-tbtmg-import-status role="status" aria-live="polite"></span>
+			</div>
+
+			<?php
+			/*
+			 * Bulk entry for pairs the teacher already has: one pair per line,
+			 * the two sides split by | or by a tab, which is what two columns
+			 * copied from Excel or Google Sheets paste as. Parsed in tools.js;
+			 * the result lands in the editor above, so nothing is saved until
+			 * the teacher saves as usual.
+			 */
+			?>
+			<div class="tbtmg-import" id="<?php echo esc_attr( $tbtmg_uid ); ?>-import" data-tbtmg-import hidden>
+				<div class="tbtmg-field">
+					<label for="<?php echo esc_attr( $tbtmg_uid ); ?>-import-text"><?php esc_html_e( 'Paste your pairs', 'tbt-matching-games' ); ?></label>
+					<p class="tbtmg-hint">
+						<?php
+						printf(
+							/* translators: %d: maximum number of pairs. */
+							esc_html__( 'One pair per line: left side | right side. You can also paste two columns from Excel or Google Sheets. A game holds up to %d pairs.', 'tbt-matching-games' ),
+							(int) Game_Validator::MAX_PAIRS
+						);
+						?>
+					</p>
+					<textarea id="<?php echo esc_attr( $tbtmg_uid ); ?>-import-text" class="tbtmg-import__text" data-tbtmg-import-text rows="8" placeholder="<?php echo esc_attr( "carry on | to continue doing something\nset up | to start a company or an organisation\nput off | to move something to a later time" ); ?>"></textarea>
+				</div>
+				<label class="tbtmg-import__replace" data-tbtmg-import-replace-row hidden>
+					<input type="checkbox" data-tbtmg-import-replace>
+					<?php esc_html_e( 'Replace the current pairs', 'tbt-matching-games' ); ?>
+				</label>
+				<div class="tbtmg-actions">
+					<button type="button" class="tbtmg-button tbtmg-button--primary" data-tbtmg-import-apply><?php esc_html_e( 'Import', 'tbt-matching-games' ); ?></button>
+					<button type="button" class="tbtmg-button" data-tbtmg-import-cancel><?php esc_html_e( 'Cancel', 'tbt-matching-games' ); ?></button>
+				</div>
+			</div>
 		</div>
 	</section>
 

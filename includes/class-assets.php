@@ -315,6 +315,17 @@ final class Assets {
 				'moveDown'        => __( 'Move down', 'tbt-matching-games' ),
 				'removePair'      => __( 'Remove pair', 'tbt-matching-games' ),
 				'pairLabel'       => __( 'Pair %d', 'tbt-matching-games' ),
+				// "Import pairs" in the Pairs stage.
+				'importNothing'   => __( 'Nothing to import. Put | between the left and right side of each line.', 'tbt-matching-games' ),
+				/* translators: %d: maximum number of pairs. */
+				'importNoRoom'    => __( 'The game already has %d pairs. Tick “Replace the current pairs” or remove some first.', 'tbt-matching-games' ),
+				'importDoneOne'   => __( '1 pair imported.', 'tbt-matching-games' ),
+				/* translators: %d: number of pairs imported. */
+				'importDone'      => __( '%d pairs imported.', 'tbt-matching-games' ),
+				/* translators: 1: pairs left out, 2: maximum number of pairs. */
+				'importFull'      => __( '%1$d did not fit — a game holds %2$d pairs at most.', 'tbt-matching-games' ),
+				/* translators: %s: comma-separated line numbers. */
+				'importSkipped'   => __( 'Skipped line %s: no | or tab, or an empty side.', 'tbt-matching-games' ),
 				'modified'        => __( 'Edited %s', 'tbt-matching-games' ),
 				'networkError'    => __( 'Something went wrong. Check your connection and try again.', 'tbt-matching-games' ),
 				'sessionExpired'  => __( 'Your session has expired. Refresh the page and try again.', 'tbt-matching-games' ),

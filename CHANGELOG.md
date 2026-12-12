@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.12.0 — 2026-12-12
+
+- **Import pairs.** The Pairs stage has an *Import pairs* button next to *Add
+  pair*. It opens a box for pasting many pairs at once: one pair per line,
+  `left side | right side`, or two columns copied from Excel or Google Sheets
+  (split at the tab; a third column is ignored, and a *Left / Right* header
+  line is skipped). The pairs land in the editor after any rows already
+  started, or replace them when *Replace the current pairs* is ticked. Up to
+  12 pairs; the status line says how many came in, how many did not fit and
+  which lines were skipped. Nothing is saved until the teacher saves.
+- **No header on embedded games.** `[tbt_matching_game id="…"]` in a lesson no
+  longer shows the blue hero (eyebrow, title, instructions, tree): the lesson
+  post already has a title. `header="yes"` brings it back, with
+  `show_title` / `show_instructions` working as before. The standalone game
+  page (the student link) keeps its header. The instructions stay available
+  to screen readers.
+
 ## 0.11.0 — 2026-12-03
 
 Generation uses **TBT → AI Keys** (TBT Hub 1.7.0) when the Matching Game row

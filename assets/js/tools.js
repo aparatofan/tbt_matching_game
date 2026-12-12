@@ -881,6 +881,162 @@
 				}
 			});
 		}
+
+		initImport();
+
+		/**
+		 * "Import pairs": a pasted list becomes rows in the pair editor.
+		 * Nothing is saved here; the teacher reviews and saves as usual.
+		 */
+		function initImport() {
+			var toggle = root.querySelector('[data-tbtmg-import-toggle]');
+			var box = root.querySelector('[data-tbtmg-import]');
+			var text = root.querySelector('[data-tbtmg-import-text]');
+			var replaceRow = root.querySelector('[data-tbtmg-import-replace-row]');
+			var replace = root.querySelector('[data-tbtmg-import-replace]');
+			var apply = root.querySelector('[data-tbtmg-import-apply]');
+			var cancel = root.querySelector('[data-tbtmg-import-cancel]');
+			var importStatus = root.querySelector('[data-tbtmg-import-status]');
+
+			if (!toggle || !box || !text || !apply) {
+				return;
+			}
+
+			function say(message, isError) {
+				if (importStatus) {
+					importStatus.textContent = message;
+					importStatus.classList.toggle('is-error', !!isError);
+				}
+			}
+
+			// Rows the teacher has started on, even half-filled ones, are kept.
+			function startedPairs() {
+				return pairs.filter(function (pair) {
+					return String(pair.left || '').trim() !== '' || String(pair.right || '').trim() !== '';
+				});
+			}
+
+			function show(open) {
+				box.hidden = !open;
+				toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+				if (open) {
+					var started = startedPairs().length > 0;
+					if (replaceRow) {
+						replaceRow.hidden = !started;
+					}
+					if (replace) {
+						replace.checked = false;
+					}
+					say('');
+					text.focus();
+				}
+			}
+
+			toggle.addEventListener('click', function () {
+				show(box.hidden);
+			});
+
+			if (cancel) {
+				cancel.addEventListener('click', function () {
+					show(false);
+					toggle.focus();
+				});
+			}
+
+			apply.addEventListener('click', function () {
+				var result = parsePairs(text.value);
+				var base = (replace && replace.checked) ? [] : startedPairs();
+				var room = Math.max(0, config.maxPairs - base.length);
+				var taken = result.pairs.slice(0, room);
+				var leftOut = result.pairs.length - taken.length;
+				var notes = [];
+
+				if (!result.pairs.length) {
+					say(t('importNothing'), true);
+					text.focus();
+					return;
+				}
+
+				if (!taken.length) {
+					say(sprintf(t('importNoRoom'), [config.maxPairs]), true);
+					return;
+				}
+
+				setPairs(base.concat(taken));
+
+				notes.push(taken.length === 1 ? t('importDoneOne') : sprintf(t('importDone'), [taken.length]));
+				if (leftOut > 0) {
+					notes.push(sprintf(t('importFull'), [leftOut, config.maxPairs]));
+				}
+				if (result.skipped.length) {
+					notes.push(sprintf(t('importSkipped'), [result.skipped.join(', ')]));
+				}
+
+				text.value = '';
+				show(false);
+				say(notes.join(' '), leftOut > 0 || result.skipped.length > 0);
+				toggle.focus();
+			});
+		}
+	}
+
+	/**
+	 * Read pasted pairs: one per line, the two sides split at the first tab
+	 * (two spreadsheet columns) or, failing that, the first "|". Blank lines
+	 * are ignored, and so is a header line that just says Left / Right.
+	 *
+	 * @param {string} raw Pasted text.
+	 * @return {{pairs: Array, skipped: Array}} Pairs, and the line numbers that had no separator or an empty side.
+	 */
+	function parsePairs(raw) {
+		var lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
+		var pairs = [];
+		var skipped = [];
+
+		function clean(value) {
+			var v = String(value).trim();
+			// A spreadsheet cell copied with quotes around it.
+			if (v.length > 1 && v.charAt(0) === '"' && v.charAt(v.length - 1) === '"') {
+				v = v.slice(1, -1).replace(/""/g, '"').trim();
+			}
+			return v.replace(/\s+/g, ' ').slice(0, 500);
+		}
+
+		lines.forEach(function (line, index) {
+			if (line.trim() === '') {
+				return;
+			}
+
+			var left;
+			var right;
+			var cut = line.indexOf('\t');
+			if (cut >= 0) {
+				// Spreadsheet columns: the first two cells; any further columns are ignored.
+				var cells = line.split('\t');
+				left = clean(cells[0]);
+				right = clean(cells[1]);
+			} else {
+				cut = line.indexOf('|');
+				if (cut < 0) {
+					skipped.push(index + 1);
+					return;
+				}
+				left = clean(line.slice(0, cut));
+				right = clean(line.slice(cut + 1));
+			}
+
+			if (pairs.length === 0 && /^left$/i.test(left) && /^right$/i.test(right)) {
+				return;
+			}
+			if (left === '' || right === '') {
+				skipped.push(index + 1);
+				return;
+			}
+
+			pairs.push({ left: left, right: right });
+		});
+
+		return { pairs: pairs, skipped: skipped };
 	}
 
 	/**
