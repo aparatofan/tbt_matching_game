@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.0 — 2026-12-13
+
+- **Card edges.** Cards lose the thick blue outline: a hairline border and a
+  soft shadow, plus a thick **violet** stripe on the outer edge — left cards
+  on the left, right cards on the right — so the middle of the board stays
+  clear for the connection lines. A selected card turns light blue with a
+  blue hairline; a matched card turns green, stripe included. The drag ghost
+  matches. Prototype: project `specs/TBT-Matching-Game-0.14.0-Card-Edges-PROTOTYPE.html`.
+
 ## 0.13.0 — 2026-12-13
 
 - **Lesson headline.** `[tbt_matching_game id="…"]` in a lesson now shows a
