@@ -126,10 +126,10 @@ Basic use:
 [tbt_matching_game id="123"]
 ```
 
-An embedded game shows no hero (the blue header with the title, instructions
-and tree): the lesson post around it already has a title. To bring the header
-back, add `header="yes"`; `show_title` and `show_instructions` then work as
-before:
+An embedded game shows the light lesson headline (0.13.0): a light blue card
+with a violet top edge, a small label (level · eyebrow · pairs), the title and
+the instructions. `header="no"` hides it. For the big blue hero with the tree,
+add `header="yes"`; `show_title` and `show_instructions` then work as before:
 
 ```text
 [tbt_matching_game id="123" header="yes" show_title="no" show_instructions="yes" compact="yes"]

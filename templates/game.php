@@ -58,6 +58,25 @@ if ( ! empty( $args['compact'] ) ) {
 			}
 			?>
 		</header>
+	<?php elseif ( ! empty( $args['headline'] ) ) : ?>
+		<?php
+		$tbtmg_count  = count( $data['pairs'] );
+		$tbtmg_kicker = array_filter(
+			array(
+				(string) ( $data['level'] ?? '' ),
+				(string) ( $data['eyebrow'] ?? '' ),
+				/* translators: %d: number of pairs */
+				sprintf( _n( '%d pair', '%d pairs', $tbtmg_count, 'tbt-matching-games' ), $tbtmg_count ),
+			)
+		);
+		?>
+		<header class="tbtmg-headline">
+			<p class="tbtmg-headline__kicker"><?php echo esc_html( implode( ' · ', $tbtmg_kicker ) ); ?></p>
+			<h3 class="tbtmg-headline__title"><?php echo esc_html( $data['title'] ); ?></h3>
+			<?php if ( '' !== trim( (string) $data['instructions'] ) ) : ?>
+				<p class="tbtmg-headline__how"><?php echo esc_html( $data['instructions'] ); ?></p>
+			<?php endif; ?>
+		</header>
 	<?php endif; ?>
 
 	<?php
@@ -72,9 +91,9 @@ if ( ! empty( $args['compact'] ) ) {
 
 	<section class="tbtmg-toolbar" aria-label="<?php esc_attr_e( 'Game controls', 'tbt-matching-games' ); ?>">
 		<div class="tbtmg-status">
-			<span class="tbtmg-pill"><span data-tbtmg-matched>0</span>&nbsp;/&nbsp;<?php echo esc_html( count( $data['pairs'] ) ); ?> <span><?php esc_html_e( 'matched', 'tbt-matching-games' ); ?></span></span>
+			<span class="tbtmg-pill"><span data-tbtmg-matched>0</span>&nbsp;/&nbsp;<?php echo esc_html( count( $data['pairs'] ) ); ?>&nbsp;<span><?php esc_html_e( 'matched', 'tbt-matching-games' ); ?></span></span>
 			<?php if ( ! empty( $data['settings']['show_attempts'] ) ) : ?>
-				<span class="tbtmg-pill"><?php esc_html_e( 'Attempts', 'tbt-matching-games' ); ?>: <span data-tbtmg-attempts>0</span></span>
+				<span class="tbtmg-pill"><?php esc_html_e( 'Attempts', 'tbt-matching-games' ); ?>:&nbsp;<span data-tbtmg-attempts>0</span></span>
 			<?php endif; ?>
 		</div>
 		<?php if ( ! empty( $data['settings']['show_restart'] ) ) : ?>

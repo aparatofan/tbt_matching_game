@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.13.0 — 2026-12-13
+
+- **Lesson headline.** `[tbt_matching_game id="…"]` in a lesson now shows a
+  light headline above the board, the same look as TBT Paraphrase: light blue
+  card with a **violet** top edge (each activity type has its own colour;
+  Paraphrase is amber), a small label (level · eyebrow · number of pairs),
+  the title and the instructions. `header="no"` hides it; `header="yes"`
+  still gives the big blue hero. The standalone game page is unchanged.
+- **Lighter card text.** Cards use regular weight at 18px (17px on phones)
+  instead of inheriting the lesson's large bold text. The counters and the
+  Shuffle button are 15px, weight 600.
+- **Spaces in the counters.** "0 / 6 matched" and "Attempts: 0" keep their
+  spaces when the page's HTML is minified.
+
 ## 0.12.0 — 2026-12-12
 
 - **Import pairs.** The Pairs stage has an *Import pairs* button next to *Add

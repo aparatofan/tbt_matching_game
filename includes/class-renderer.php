@@ -44,6 +44,7 @@ final class Renderer {
 				'show_title'        => true,
 				'show_instructions' => true,
 				'compact'           => false,
+				'headline'          => false,
 			)
 		);
 
