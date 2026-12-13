@@ -122,7 +122,8 @@
 	align-items: center;
 	gap: 10px;
 	color: var(--tbt-muted);
-	font-weight: 700;
+	font-size: 15px;
+	font-weight: 600;
 }
 
 .tbtmg-pill {
@@ -141,7 +142,8 @@
 	border: 0;
 	border-radius: 11px;
 	font: inherit;
-	font-weight: 800;
+	font-size: 15px;
+	font-weight: 600;
 	cursor: pointer;
 	transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
@@ -244,8 +246,9 @@
 	box-shadow: 0 8px 20px rgba(8, 86, 201, 0.16), 0 2px 5px rgba(15, 23, 42, 0.08);
 	color: var(--tbt-ink);
 	font: inherit;
-	font-weight: 600;
-	line-height: 1.43;
+	font-size: 18px;
+	font-weight: 400;
+	line-height: 1.45;
 	text-align: left;
 	cursor: grab;
 	touch-action: none;
@@ -580,5 +583,67 @@
 	.tbtmg-result__panel,
 	.tbtmg-result__timer i {
 		transition-duration: 1ms !important;
+	}
+}
+
+/* ---------- Lesson headline (0.13.0) ----------
+   The light headline an embedded game shows above the board, the same look
+   as TBT Paraphrase in a lesson: light blue card, coloured top edge, small
+   label, title, instructions. Each activity type has its own edge colour so
+   a lesson page is not all blue: Paraphrase amber, Matching Game violet.
+   Values are literal (Hub's token set has no wash/violet); pinned where
+   Divi styles bare h3 and p. */
+.tbtmg-game {
+	--tbtmg-accent: #5F53A0;
+}
+
+.tbtmg-headline {
+	margin-bottom: 18px;
+	padding: 22px 28px;
+	border: 1px solid #D5E2F5;
+	border-top: 5px solid var(--tbtmg-accent);
+	border-radius: 22px;
+	background: #E3EEFD;
+	box-shadow: 0 2px 4px rgba(14, 42, 79, .07), 0 12px 28px rgba(14, 42, 79, .10);
+}
+
+.tbtmg-game .tbtmg-headline__kicker {
+	margin: 0 0 8px !important;
+	padding: 0 !important;
+	color: #5F53A0 !important;
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important;
+	font-size: 12px !important;
+	font-weight: 400;
+	letter-spacing: .1em;
+	line-height: 1.4 !important;
+	text-transform: uppercase;
+}
+
+.tbtmg-game .tbtmg-headline__title {
+	margin: 0 !important;
+	padding: 0 !important;
+	color: #0E2A4F !important;
+	font-family: "Roboto Slab", Georgia, serif !important;
+	font-size: 26px !important;
+	font-weight: 700;
+	line-height: 1.25 !important;
+}
+
+.tbtmg-game .tbtmg-headline__how {
+	margin: 8px 0 0 !important;
+	padding: 0 !important;
+	color: #4E6689 !important;
+	font-size: 16px !important;
+	font-weight: 400;
+	line-height: 1.55 !important;
+}
+
+@media (max-width: 580px) {
+	.tbtmg-headline {
+		padding: 16px;
+	}
+
+	.tbtmg-game .tbtmg-card {
+		font-size: 17px;
 	}
 }

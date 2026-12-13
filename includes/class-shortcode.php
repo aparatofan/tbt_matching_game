@@ -30,11 +30,13 @@ final class Shortcode {
 	/**
 	 * Render shortcode output.
 	 *
-	 * An embedded game has no hero by default: it sits inside a lesson post,
-	 * whose own title already says what the activity is, so the big blue
-	 * header only repeated it. header="yes" brings it back, and then
-	 * show_title / show_instructions work as before. The standalone game page
-	 * does not go through here and keeps its hero.
+	 * An embedded game shows the light lesson headline by default (0.13.0):
+	 * light blue card, violet edge, level · label · pairs, title and
+	 * instructions — the same look as TBT Paraphrase in a lesson. The big
+	 * blue hero repeated the lesson's own header, so it stays opt-in:
+	 * header="yes" brings it back (show_title / show_instructions then work
+	 * as before), header="no" shows no headline at all. The standalone game
+	 * page does not go through here and keeps its hero.
 	 *
 	 * @param array|string $atts Shortcode attributes.
 	 * @return string
@@ -43,7 +45,7 @@ final class Shortcode {
 		$atts = shortcode_atts(
 			array(
 				'id'                => 0,
-				'header'            => 'no',
+				'header'            => '',
 				'show_title'        => 'yes',
 				'show_instructions' => 'yes',
 				'compact'           => 'no',
@@ -57,7 +59,8 @@ final class Shortcode {
 			return '';
 		}
 
-		$header = 'yes' === strtolower( (string) $atts['header'] );
+		$mode   = strtolower( trim( (string) $atts['header'] ) );
+		$header = 'yes' === $mode;
 
 		return $this->renderer->render(
 			$post_id,
@@ -65,6 +68,7 @@ final class Shortcode {
 				'show_title'        => $header && 'no' !== strtolower( (string) $atts['show_title'] ),
 				'show_instructions' => $header && 'no' !== strtolower( (string) $atts['show_instructions'] ),
 				'compact'           => 'yes' === strtolower( (string) $atts['compact'] ),
+				'headline'          => ! $header && 'no' !== $mode,
 			)
 		);
 	}
